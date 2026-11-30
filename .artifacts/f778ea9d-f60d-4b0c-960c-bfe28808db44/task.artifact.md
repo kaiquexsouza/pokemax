@@ -1,0 +1,2 @@
+- `[x]` Substituir o nome em texto simples pela nova logo e remover a frase informativa na tela de login
+- `[x]` Compilar o projeto para verificar integridade e ausência de erros

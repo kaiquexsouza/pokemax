@@ -47,6 +47,8 @@ fun PokemonScreen(
     val isQuizOpen by viewModel.isQuizOpen
     val selectedTheme by viewModel.selectedTheme
     val isThemeSelectorOpen by viewModel.isThemeSelectorOpen
+    val isLoggingIn by viewModel.isLoggingIn
+    val loginErrorMessage by viewModel.loginErrorMessage
 
     if (!isLoggedIn) {
         LoginScreen(
@@ -54,7 +56,10 @@ fun PokemonScreen(
                 viewModel.performLogin(usernameOrEmail, password)
             },
             modifier = modifier,
-            theme = selectedTheme
+            theme = selectedTheme,
+            isLoggingIn = isLoggingIn,
+            errorMessage = loginErrorMessage,
+            onClearError = { viewModel.clearLoginError() }
         )
     } else {
         PokedexFrameContainer(modifier = modifier, theme = selectedTheme) {
@@ -74,6 +79,7 @@ fun PokemonScreen(
                     uiState = uiState,
                     selectedGen = viewModel.selectedGen.value,
                     searchQuery = viewModel.searchQuery.value,
+                    currentUser = viewModel.currentUser.value,
                     onSearchQueryChanged = { viewModel.onSearchQueryChanged(it) },
                     onGenSelected = { viewModel.onGenerationSelected(it) },
                     onPokemonClicked = { pokemonId -> viewModel.loadPokemonDetail(pokemonId) },
@@ -115,6 +121,7 @@ fun PokemonListContent(
     uiState: PokemonUiState,
     selectedGen: GenerationInfo?,
     searchQuery: String,
+    currentUser: String? = null,
     onSearchQueryChanged: (String) -> Unit,
     onGenSelected: (GenerationInfo) -> Unit,
     onPokemonClicked: (Int) -> Unit,
@@ -128,18 +135,18 @@ fun PokemonListContent(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            contentAlignment = Alignment.Center
         ) {
             Surface(
                 onClick = onLogout,
                 shape = RoundedCornerShape(16.dp),
                 color = PokedexBlueDark.copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, PokedexCyanAccent.copy(alpha = 0.5f))
+                border = BorderStroke(1.dp, PokedexCyanAccent.copy(alpha = 0.5f)),
+                modifier = Modifier.align(Alignment.CenterStart)
             ) {
                 Text(
                     text = "Sair",
@@ -150,33 +157,49 @@ fun PokemonListContent(
                 )
             }
 
-            Text(
-                text = "Pokémax",
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.align(Alignment.Center)
+            ) {
+                Text(
+                    text = "Pokémax",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                if (!currentUser.isNullOrBlank()) {
+                    Text(
+                        text = "Treinador: $currentUser",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = PokemonYellow
+                    )
+                }
+            }
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.CenterEnd)
             ) {
                 IconButton(
                     onClick = onOpenThemeSelector,
                     modifier = Modifier
+                        .size(34.dp)
                         .clip(CircleShape)
                         .background(PokedexBlueDark.copy(alpha = 0.85f))
                 ) {
-                    Text("🎨", fontSize = 18.sp)
+                    Text("🎨", fontSize = 14.sp)
                 }
 
                 IconButton(
                     onClick = onOpenQuiz,
                     modifier = Modifier
+                        .size(34.dp)
                         .clip(CircleShape)
                         .background(PokedexBlueDark.copy(alpha = 0.85f))
                 ) {
-                    Text("🎮", fontSize = 18.sp)
+                    Text("🎮", fontSize = 14.sp)
                 }
             }
         }

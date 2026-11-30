@@ -1,7 +1,9 @@
 package com.example.pokemax
 
 import android.os.Build
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -505,48 +507,70 @@ fun PokemonDetailTabs(
 fun StatBar(
     statName: String,
     value: Int,
-    maxVal: Int = 255,
-    barColor: Color = MaterialTheme.colorScheme.primary
+    maxVal: Int = 255
 ) {
     val animatedProgress by animateFloatAsState(
-        targetValue = (value.toFloat() / maxVal).coerceIn(0f, 1f),
+        targetValue = (value.toFloat() / maxVal).coerceIn(0.02f, 1f),
+        animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing),
         label = "StatProgress"
     )
+
+    val (statLabel, statGradient) = when (statName.lowercase()) {
+        "hp" -> "HP" to listOf(Color(0xFF2E7D32), Color(0xFF4CAF50))
+        "attack", "atq" -> "ATQ" to listOf(Color(0xFFD32F2F), Color(0xFFFF5722))
+        "defense", "def" -> "DEF" to listOf(Color(0xFF1565C0), Color(0xFF2196F3))
+        "special-attack", "sp.atq" -> "SP.ATQ" to listOf(Color(0xFF7B1FA2), Color(0xFFAB47BC))
+        "special-defense", "sp.def" -> "SP.DEF" to listOf(Color(0xFF00695C), Color(0xFF26A69A))
+        "speed", "veloc" -> "VELOC" to listOf(Color(0xFF00838F), Color(0xFF00E5FF))
+        else -> translateStatName(statName) to listOf(Color(0xFF38BDF8), Color(0xFF818CF8))
+    }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = translateStatName(statName),
-            modifier = Modifier.width(70.dp),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White.copy(alpha = 0.9f)
+            text = statLabel,
+            modifier = Modifier.width(68.dp),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White
         )
 
-        Text(
-            text = value.toString(),
-            modifier = Modifier.width(40.dp),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            textAlign = TextAlign.End
-        )
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = Color.White.copy(alpha = 0.15f),
+            modifier = Modifier.width(42.dp)
+        ) {
+            Text(
+                text = value.toString(),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(vertical = 2.dp)
+            )
+        }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(10.dp))
 
-        LinearProgressIndicator(
-            progress = { animatedProgress },
+        Box(
             modifier = Modifier
                 .weight(1f)
                 .height(10.dp)
-                .clip(CircleShape),
-            color = if (value >= 100) Color(0xFF4CAF50) else barColor,
-            trackColor = Color.White.copy(alpha = 0.3f)
-        )
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.20f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(animatedProgress)
+                    .clip(CircleShape)
+                    .background(Brush.horizontalGradient(statGradient))
+            )
+        }
     }
 }
 

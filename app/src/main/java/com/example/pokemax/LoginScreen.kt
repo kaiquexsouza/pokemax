@@ -1,6 +1,7 @@
 package com.example.pokemax
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -24,7 +27,10 @@ import com.example.pokemax.ui.theme.*
 fun LoginScreen(
     onLoginSubmitted: (String, String) -> Unit,
     modifier: Modifier = Modifier,
-    theme: PokedexThemeEnum = PokedexThemeEnum.RED_CLASSIC
+    theme: PokedexThemeEnum = PokedexThemeEnum.RED_CLASSIC,
+    isLoggingIn: Boolean = false,
+    errorMessage: String? = null,
+    onClearError: () -> Unit = {}
 ) {
     var usernameOrEmail by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -38,10 +44,13 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Authentic Pokémon 3D Styled Pokémax Logo
-            PokemaxLogoText(
-                fontSize = 48.sp,
-                shadowOffset = 4.dp
+            Image(
+                painter = painterResource(id = R.drawable.pokemax_logo),
+                contentDescription = "Pokemax Logo",
+                modifier = Modifier
+                    .height(95.dp)
+                    .fillMaxWidth(),
+                contentScale = ContentScale.Fit
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -111,11 +120,43 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            if (!errorMessage.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFFE53935))
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = errorMessage,
+                            color = Color.White,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = onClearError,
+                            modifier = Modifier.size(24.dp)
+                        ) {
+                            Text("✕", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Primary Pokémon Yellow Button with Blue 3D Text
             Button(
                 onClick = { onLoginSubmitted(usernameOrEmail, password) },
+                enabled = !isLoggingIn,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = PokemonYellow),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
@@ -123,23 +164,24 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .height(52.dp)
             ) {
-                Text(
-                    text = "ENTRAR",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = PokemonBlueDark,
-                    letterSpacing = 1.sp
-                )
+                if (isLoggingIn) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = PokemonBlueDark,
+                        strokeWidth = 3.dp
+                    )
+                } else {
+                    Text(
+                        text = "ENTRAR",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = PokemonBlueDark,
+                        letterSpacing = 1.sp
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
 
-            Text(
-                text = "Conexão direta com Banco de Dados de Login",
-                fontSize = 11.sp,
-                color = Color.White.copy(alpha = 0.6f),
-                textAlign = TextAlign.Center
-            )
         }
     }
 }

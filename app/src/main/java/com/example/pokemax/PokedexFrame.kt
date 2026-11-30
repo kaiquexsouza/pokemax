@@ -36,6 +36,26 @@ fun PokedexFrameContainer(
         label = "PulseAlpha"
     )
 
+    val scanlineOffset by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3500, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "ScanlineOffset"
+    )
+
+    val techRotation by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 14000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "TechRotation"
+    )
+
     val frameBrush = Brush.linearGradient(
         colors = listOf(
             theme.frameColor,
@@ -128,13 +148,13 @@ fun PokedexFrameContainer(
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val w = size.width
                     val h = size.height
-                    val cyanColor = theme.cyanAccent.copy(alpha = 0.25f)
-                    val arcStroke = 8f
+                    val cyanColor = theme.cyanAccent.copy(alpha = 0.28f)
+                    val arcStroke = 6f
 
                     drawArc(
                         color = cyanColor,
-                        startAngle = 90f,
-                        sweepAngle = 180f,
+                        startAngle = 90f + techRotation,
+                        sweepAngle = 140f,
                         useCenter = false,
                         topLeft = Offset(w * 0.40f, -h * 0.05f),
                         size = Size(w * 0.70f, w * 0.70f),
@@ -143,12 +163,50 @@ fun PokedexFrameContainer(
 
                     drawArc(
                         color = cyanColor,
-                        startAngle = 270f,
-                        sweepAngle = 180f,
+                        startAngle = 270f - techRotation,
+                        sweepAngle = 140f,
                         useCenter = false,
                         topLeft = Offset(-w * 0.40f, h * 0.72f),
                         size = Size(w * 0.70f, w * 0.70f),
                         style = Stroke(width = arcStroke)
+                    )
+
+                    // Rotating Cyber HUD Ring
+                    val pbRadius = w * 0.12f
+                    val pbCenter = Offset(w * 0.82f, h * 0.85f)
+                    drawCircle(
+                        color = cyanColor,
+                        radius = pbRadius,
+                        center = pbCenter,
+                        style = Stroke(width = arcStroke)
+                    )
+                    drawArc(
+                        color = theme.cyanAccent.copy(alpha = 0.45f),
+                        startAngle = techRotation * 2f,
+                        sweepAngle = 90f,
+                        useCenter = false,
+                        topLeft = Offset(pbCenter.x - pbRadius, pbCenter.y - pbRadius),
+                        size = Size(pbRadius * 2f, pbRadius * 2f),
+                        style = Stroke(width = arcStroke + 2f)
+                    )
+
+                    // Animated High-Tech Scanline HUD Wave
+                    val scanY = h * scanlineOffset
+                    val scanHeight = 80f
+                    val scanGradient = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            theme.cyanAccent.copy(alpha = 0.12f),
+                            theme.cyanAccent.copy(alpha = 0.02f),
+                            Color.Transparent
+                        ),
+                        startY = scanY - scanHeight,
+                        endY = scanY + scanHeight
+                    )
+                    drawRect(
+                        brush = scanGradient,
+                        topLeft = Offset(0f, scanY - scanHeight),
+                        size = Size(w, scanHeight * 2f)
                     )
                 }
 

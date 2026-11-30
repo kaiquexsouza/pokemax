@@ -56,11 +56,21 @@ sealed class MoveDetailUiState {
 }
 
 class PokemonViewModel(
-    private val repository: PokemonRepository = PokemonRepository()
+    private val repository: PokemonRepository = PokemonRepository(),
+    private val neonAuthRepository: NeonAuthRepository = NeonAuthRepository()
 ) : ViewModel() {
 
     private val _isLoggedIn = mutableStateOf(false)
     val isLoggedIn: State<Boolean> = _isLoggedIn
+
+    private val _currentUser = mutableStateOf<String?>(null)
+    val currentUser: State<String?> = _currentUser
+
+    private val _isLoggingIn = mutableStateOf(false)
+    val isLoggingIn: State<Boolean> = _isLoggingIn
+
+    private val _loginErrorMessage = mutableStateOf<String?>(null)
+    val loginErrorMessage: State<String?> = _loginErrorMessage
 
     private val _selectedGen = mutableStateOf<GenerationInfo?>(PokemonGenerations.ALL.first())
     val selectedGen: State<GenerationInfo?> = _selectedGen
@@ -106,16 +116,36 @@ class PokemonViewModel(
     }
 
     fun performLogin(usernameOrEmail: String, password: String) {
-        // Futura validação com banco de dados
-        _isLoggedIn.value = true
+        if (usernameOrEmail.isBlank() || password.isBlank()) {
+            _loginErrorMessage.value = "Por favor, preencha o usuário/e-mail e a senha."
+            return
+        }
+
+        _isLoggingIn.value = true
+        _loginErrorMessage.value = null
+
+        viewModelScope.launch {
+            val result = neonAuthRepository.authenticateUser(usernameOrEmail, password)
+            _isLoggingIn.value = false
+
+            if (result.isSuccess) {
+                val authData = result.getOrNull()
+                _currentUser.value = authData?.displayUsername ?: usernameOrEmail.substringBefore("@").replaceFirstChar { it.uppercase() }
+                _isLoggedIn.value = true
+            } else {
+                val errorMsg = result.exceptionOrNull()?.message ?: "Erro ao autenticar no banco Neon."
+                _loginErrorMessage.value = errorMsg
+            }
+        }
     }
 
-    fun loginAsGuest() {
-        _isLoggedIn.value = true
+    fun clearLoginError() {
+        _loginErrorMessage.value = null
     }
 
     fun logout() {
         _isLoggedIn.value = false
+        _currentUser.value = null
     }
 
     fun openQuiz() {
